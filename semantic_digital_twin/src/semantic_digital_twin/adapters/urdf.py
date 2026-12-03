@@ -14,7 +14,6 @@ from semantic_digital_twin.world_source import WorldModelParser
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.exceptions import (
     NegativeConnectionVelocity,
-    MissingURDFJointAxisError,
     ZeroLengthURDFJointAxisError,
 )
 from krrood_spatial_math.spatial_types import (
@@ -70,16 +69,14 @@ def urdf_joint_axis(urdf_joint: urdfpy.Joint) -> list[float]:
     """
     The axis a URDF joint moves along, as the unit vector the connections expect.
 
-    URDF normalizes the axis it is given. A joint that declares no axis is rejected
-    rather than given a default, so a description is read as written.
+    URDF normalizes the axis it is given. A joint that declares no axis gets the URDF
+    standard's default axis ``1 0 0``, as the real HSR's ``base_f_bumper_joint`` needs.
 
     :param urdf_joint: The URDF joint to read the axis of.
     :return: The joint's axis as a unit vector.
     """
     if urdf_joint.axis is None:
-        raise MissingURDFJointAxisError(
-            joint_name=urdf_joint.name, joint_type=urdf_joint.type
-        )
+        return [1.0, 0.0, 0.0]
     axis = np.asarray(urdf_joint.axis, dtype=float)
     norm = np.linalg.norm(axis)
     if norm == 0:
